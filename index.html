@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Открытка с Севера — ПОРА считать</title>
+<meta name="description" content="Новогоднее дежурство на арктической почте: почему открытка из Москвы идёт в карельскую деревню и в чукотский Уэлен одинаково, 11 дней, и что происходит на последнем отрезке пути.">
+<meta property="og:title" content="Открытка с Севера">
+<meta property="og:description" content="Почтовый норматив меряет путь не километрами, а ступенями. В Арктике самая длинная из них последняя.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="og.png">
+<meta name="theme-color" content="#0E1A2E">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/old-standard-tt-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jost-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="pora-mark" viewBox="0 0 70.62 32.77"><path d="M11.4175 17.8138C7.01965 17.8138 1.97339 21.2496 0 22.9411V32.7728H70.6193V22.4125C70.6193 21.7549 66.6549 11.2793 60.5233 11.2793C52.8588 11.2793 44.7714 25.5312 33.6182 25.5312C27.5394 25.5312 16.9148 17.8138 11.4175 17.8138Z" fill="currentColor"/><path d="M8.08744 29.4423C5.02163 29.4423 1.58576 25.1255 0 22.9407V32.7724H67.9235C53.1231 32.7724 48.1015 0 37.2126 0C28.0681 0 20.7207 29.4423 8.08744 29.4423Z" fill="currentColor" fill-opacity=".38"/></symbol>
+</svg>
+
+<a class="skip" href="#method">К методике и источникам</a>
+
+<header class="masthead">
+  <a class="brand" href="https://t.me/poradata" target="_blank" rel="noopener"><svg class="brand__mark" aria-hidden="true"><use href="#pora-mark"/></svg><span>ПОРА считать</span></a>
+  <button class="sound" id="sound" type="button" aria-pressed="false">Звук выключен</button>
+</header>
+
+<main id="story" class="scrolly">
+  <!-- Световой стол дежурного: постоянное пространство истории -->
+  <div class="stage" id="stage">
+    <div class="desk" aria-hidden="true"><div class="desk__lamp"></div><div class="desk__moon"></div></div>
+
+    <div class="table" id="table">
+      <div class="table__glass" id="glass">
+        <div class="sheet sheet--map is-on" id="sheet-map" aria-hidden="true"></div>
+        <div class="sheet sheet--paper sheet--graph" id="sheet-capitals" aria-hidden="true"></div>
+        <div class="sheet sheet--paper sheet--graph" id="sheet-steps" aria-hidden="true"></div>
+        <div class="sheet sheet--paper sheet--graph" id="sheet-lastmile" aria-hidden="true"></div>
+        <div class="sheet sheet--calendar" id="sheet-calendar" aria-hidden="true"></div>
+        <div class="sheet sheet--receipt" id="sheet-receipt" aria-live="polite"></div>
+        <div class="sheet sheet--postcard" id="sheet-postcard"><canvas id="pc-canvas" width="1200" height="800" role="img" aria-label="Ваша открытка"></canvas></div>
+        <div class="sheet sheet--outro" id="sheet-outro" aria-hidden="true"></div>
+        <div class="docs" id="docs"></div>
+      </div>
+      <div class="table__plate" aria-hidden="true">Отделение связи 689310 Уэлен</div>
+      <div class="table__clock" id="clock" aria-hidden="true"></div>
+    </div>
+
+    <div class="hero" id="hero">
+      <h1 class="hero__title">Открытка<br>с&nbsp;Севера</h1>
+      <p class="hero__lede">По почтовому нормативу открытка из Москвы идёт 11&nbsp;дней и в&nbsp;карельскую Колежму, и&nbsp;в&nbsp;чукотский Уэлен, хотя до&nbsp;Уэлена почти в&nbsp;семь раз дальше. Почему так, покажет одно новогоднее дежурство на&nbsp;почте.</p>
+      <p class="hero__cue">Листайте вниз, чтобы принять дежурство</p>
+    </div>
+
+    <div class="tray" id="tray" aria-hidden="true"></div>
+    <button class="stamp" id="stamp" type="button" aria-label="Штемпель" aria-describedby="stamp-help" tabindex="-1" disabled>
+      <span class="stamp__shadow" aria-hidden="true"></span>
+      <span class="stamp__body" aria-hidden="true"></span>
+    </button>
+    <p class="visually-hidden" id="stamp-help">Нажмите Enter, чтобы взять штемпель. Стрелками можно сдвинуть его над документом, Enter ставит оттиск, Escape возвращает штемпель на стол.</p>
+    <div class="tooltip" id="tooltip" role="status" hidden></div>
+    <p class="visually-hidden" id="live" aria-live="assertive"></p>
+  </div>
+
+  <!-- Текст истории: листки, которые проплывают над столом -->
+  <div class="steps" id="steps">
+    <div class="spacer spacer--hero" data-scene="hero"></div>
+
+    <article class="slip slip--telegram" data-scene="intro">
+      <p class="telegram__head">Телеграмма</p>
+      <p class="telegram__tape"><span>31 декабря 18 00 тчк вы дежурный отделения связи 689310 уэлен тчк пришла открытка из москвы тчк восстановите ее путь по штемпелям тчк</span></p>
+    </article>
+
+    <article class="slip" data-scene="intro">
+      <p>Время в&nbsp;пути почта измеряет оттисками календарного штемпеля. Первый ставят при приёме письма, последний в&nbsp;отделении, куда оно пришло.</p>
+      <p>Эту открытку приняли в&nbsp;Москве 20&nbsp;декабря.</p>
+    </article>
+
+    <section class="gate" data-gate="1" data-scene="gate1" aria-labelledby="g1">
+      <article class="slip slip--gate">
+        <h2 id="g1">Штемпель приёма</h2>
+        <p>Поставьте первый оттиск на&nbsp;марку: Москва, 20&nbsp;декабря.</p>
+        <p class="howto">Нажмите на&nbsp;штемпель, затем на&nbsp;открытку. Штемпель можно и&nbsp;перетащить.</p>
+        <button type="button" class="stamp-alt">Поставить оттиск без перетаскивания</button>
+      </article>
+    </section>
+
+    <div class="chapter" data-chapter="1">
+      <article class="slip" data-scene="map-all" tabindex="-1">
+        <h2>789 отделений</h2>
+        <p>В выгрузке справочника по&nbsp;девяти регионам Арктической зоны 791 запись. Две из&nbsp;них сортировочные центры, остальные 789 отделений принимают и&nbsp;выдают почту в&nbsp;541 населённом пункте.</p>
+      </article>
+      <article class="slip" data-scene="map-density">
+        <p>На западе отделения стоят тесно: в&nbsp;Архангельской и&nbsp;Мурманской областях до&nbsp;соседнего обычно 8&nbsp;км. На&nbsp;Чукотке это 48&nbsp;км, в&nbsp;Якутии и&nbsp;на&nbsp;Ямале 56.</p>
+        <p class="note">Медиана расстояний по&nbsp;прямой до&nbsp;ближайшего отделения в&nbsp;другом населённом пункте.</p>
+      </article>
+      <article class="slip" data-scene="map-route">
+        <p>Открытке из&nbsp;Москвы предстоит пересечь всю карту: до&nbsp;Анадыря 6&nbsp;191&nbsp;км по&nbsp;прямой. Потом ещё два перегона: в&nbsp;Лаврентию, центр Чукотского района, и&nbsp;в&nbsp;Уэлен.</p>
+      </article>
+      <section class="gate" data-gate="2" data-scene="gate2" aria-labelledby="g2">
+        <article class="slip slip--gate">
+          <h2 id="g2">Штемпель столицы региона</h2>
+          <p>Открытка в&nbsp;Анадыре. По&nbsp;нормативу путь сюда из&nbsp;Москвы занимает 6&nbsp;дней. Поставьте оттиск на&nbsp;ведомость: Анадырь, 26&nbsp;декабря.</p>
+          <button type="button" class="stamp-alt">Поставить оттиск без перетаскивания</button>
+        </article>
+      </section>
+    </div>
+
+    <div class="chapter" data-chapter="2">
+      <article class="slip" data-scene="capitals" tabindex="-1">
+        <h2>Первый перегон</h2>
+        <p>Сроки установлены приказом Минцифры России от&nbsp;29&nbsp;апреля 2022&nbsp;года №&nbsp;400. Письмо из&nbsp;Москвы в&nbsp;столицы девяти арктических регионов должно дойти за&nbsp;4–6&nbsp;дней.</p>
+      </article>
+      <article class="slip" data-scene="capitals-hl">
+        <p>От расстояния норматив почти не&nbsp;зависит. До&nbsp;Петрозаводска 696&nbsp;км, до&nbsp;Анадыря 6&nbsp;191&nbsp;км, а&nbsp;срок одинаковый: 6&nbsp;дней. В&nbsp;Красноярск и&nbsp;Салехард письмо должно прийти ещё быстрее, за&nbsp;4.</p>
+      </article>
+      <section class="gate" data-gate="3" data-scene="gate3" aria-labelledby="g3">
+        <article class="slip slip--gate">
+          <h2 id="g3">Штемпель района</h2>
+          <p>Из Анадыря открытка ушла в&nbsp;Лаврентию. От&nbsp;столицы региона до&nbsp;центра района норматив даёт 2&nbsp;дня. Поставьте оттиск на&nbsp;маршрутный лист: Лаврентия, 28&nbsp;декабря.</p>
+          <button type="button" class="stamp-alt">Поставить оттиск без перетаскивания</button>
+        </article>
+      </section>
+    </div>
+
+    <div class="chapter" data-chapter="3">
+      <article class="slip" data-scene="steps" tabindex="-1">
+        <h2>Ступени вместо километров</h2>
+        <p>Внутри региона срок складывается из&nbsp;ступеней. От&nbsp;столицы до&nbsp;центра района 2&nbsp;дня, от&nbsp;центра района до&nbsp;села ещё 3. Поэтому 789 отделений на&nbsp;графике легли не&nbsp;по&nbsp;расстоянию от&nbsp;Москвы, а&nbsp;полосами.</p>
+      </article>
+      <article class="slip" data-scene="steps-hl">
+        <p>Карельская Колежма в&nbsp;948&nbsp;км от&nbsp;Москвы и&nbsp;чукотский Уэлен в&nbsp;6&nbsp;263&nbsp;км попали в&nbsp;одну полосу: 11&nbsp;дней. Таймырский Попигай, до&nbsp;которого 3&nbsp;619&nbsp;км, стоит ниже, на&nbsp;9&nbsp;днях.</p>
+      </article>
+      <section class="gate" data-gate="4" data-scene="gate4" aria-labelledby="g4">
+        <article class="slip slip--gate">
+          <h2 id="g4">Штемпель прибытия</h2>
+          <p>31&nbsp;декабря открытка в&nbsp;Уэлене, как раз к&nbsp;празднику: 6&nbsp;+&nbsp;2&nbsp;+&nbsp;3&nbsp;=&nbsp;11&nbsp;дней. Поставьте последний оттиск маршрута на&nbsp;адресную сторону.</p>
+          <button type="button" class="stamp-alt">Поставить оттиск без перетаскивания</button>
+        </article>
+      </section>
+    </div>
+
+    <div class="chapter" data-chapter="4">
+      <article class="slip" data-scene="map-chukotka" tabindex="-1">
+        <h2>Последняя ступень</h2>
+        <p>Последний отрезок норматив везде оценивает одинаково, в&nbsp;3&nbsp;дня. От&nbsp;Лаврентии до&nbsp;Уэлена 82&nbsp;км по&nbsp;прямой.</p>
+      </article>
+      <article class="slip" data-scene="lastmile">
+        <p>В Мурманской области село обычно в&nbsp;26&nbsp;км от&nbsp;центра своего района, в&nbsp;Карелии и&nbsp;Коми примерно в&nbsp;45. На&nbsp;Чукотке около 95&nbsp;км, в&nbsp;Ненецком округе 200, в&nbsp;арктических районах Красноярского края 291.</p>
+      </article>
+      <article class="slip" data-scene="map-taimyr">
+        <p>На Таймыре центр района Дудинка. Хатанга от&nbsp;неё в&nbsp;662&nbsp;км, Попигай и&nbsp;Сындасско почти в&nbsp;890. По&nbsp;нормативу это те&nbsp;же 3&nbsp;дня.</p>
+      </article>
+      <article class="slip" data-scene="rule21">
+        <p>Для таких мест в&nbsp;нормативе есть оговорка. Если транспорт ходит в&nbsp;посёлок не&nbsp;чаще двух раз в&nbsp;неделю или посёлок на&nbsp;время отрезают паводок, ледостав и&nbsp;распутица, оператор может увеличить срок ещё на&nbsp;21&nbsp;день.</p>
+        <p>Все девять регионов из&nbsp;выгрузки есть в&nbsp;перечне тех, где такие посёлки есть.</p>
+      </article>
+      <article class="slip" data-scene="calendar">
+        <p>Тогда путь открытки из&nbsp;Москвы до&nbsp;арктического села растягивается до&nbsp;32&nbsp;дней. Чтобы она успела к&nbsp;Новому году, отправить её нужно до&nbsp;29&nbsp;ноября. По&nbsp;обычному нормативу хватило бы и&nbsp;20&nbsp;декабря.</p>
+      </article>
+      <article class="slip slip--lookup" data-scene="lookup">
+        <h2>Проверьте отделение</h2>
+        <label class="lookup__label" for="lookup">Название посёлка или индекс</label>
+        <div class="lookup">
+          <input id="lookup" type="search" autocomplete="off" spellcheck="false" placeholder="Например, Диксон или 689310" role="combobox" aria-expanded="false" aria-controls="lookup-list" aria-autocomplete="list">
+          <ul class="lookup__list" id="lookup-list" role="listbox" hidden></ul>
+        </div>
+        <p class="note">Срок посчитан по&nbsp;нормативу для письма из&nbsp;Москвы. Какие посёлки признаны труднодоступными, оператор согласует с&nbsp;регионом, поэтому показываем оба варианта.</p>
+      </article>
+
+      <section class="gate gate--final" data-gate="5" data-scene="final" aria-labelledby="g5">
+        <article class="slip slip--form">
+          <h2 id="g5">Открытка с&nbsp;Севера</h2>
+          <p>Дежурство подходит к&nbsp;концу. Осталась одна открытка, ваша: подпишите её, выберите отделение отправления и&nbsp;поставьте последний штемпель.</p>
+          <form class="pc-form" id="pc-form" autocomplete="off">
+            <div class="pc-pair">
+              <div><label for="pc-to">Кому</label><input id="pc-to" name="to" maxlength="40" placeholder="Например, маме"></div>
+              <div><label for="pc-from">От кого</label><input id="pc-from" name="from" maxlength="40"></div>
+            </div>
+            <label for="pc-text">Текст</label>
+            <textarea id="pc-text" name="text" rows="3" maxlength="180" placeholder="С Новым годом! Пусть все письма доходят вовремя."></textarea>
+            <span class="pc-count" id="pc-count" aria-live="polite">0 из 180</span>
+            <fieldset class="pc-designs">
+              <legend>Рисунок</legend>
+              <div class="pc-designs__row" id="pc-designs"></div>
+            </fieldset>
+            <div class="pc-pair">
+              <div><label for="pc-office">Отделение отправления</label>
+                <div class="lookup lookup--office">
+                  <input id="pc-office" type="search" autocomplete="off" spellcheck="false" value="Уэлен 689310" role="combobox" aria-expanded="false" aria-controls="pc-office-list" aria-autocomplete="list">
+                  <ul class="lookup__list" id="pc-office-list" role="listbox" hidden></ul>
+                </div></div>
+              <div><label for="pc-zip">Индекс получателя</label><input id="pc-zip" name="zip" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="необязательно"></div>
+            </div>
+          </form>
+        </article>
+        <article class="slip slip--cta" id="pc-cta">
+          <p class="howto" id="pc-howto">Когда всё готово, поставьте штемпель на&nbsp;марку открытки.</p>
+          <button type="button" class="stamp-alt" id="pc-alt">Поставить оттиск без перетаскивания</button>
+          <div class="pc-actions" id="pc-actions" hidden>
+            <button type="button" class="btn" id="pc-download">Скачать открытку</button>
+            <button type="button" class="btn btn--ghost" id="pc-share" hidden>Поделиться</button>
+            <button type="button" class="btn btn--ghost" id="pc-again">Поставить штемпель заново</button>
+          </div>
+        </article>
+      </section>
+    </div>
+
+    <div class="chapter" data-chapter="5">
+      <article class="slip slip--outro" data-scene="outro" tabindex="-1">
+        <h2>С Новым годом</h2>
+        <p>За ночь на&nbsp;столе осталось пять оттисков: Москва, Анадырь, Лаврентия, Уэлен и&nbsp;отделение, из&nbsp;которого ушла ваша открытка.</p>
+        <p>Если хотите поздравить кого-то в&nbsp;арктическом посёлке бумажной открыткой, отправляйте её в&nbsp;ноябре.</p>
+      </article>
+      <div class="spacer spacer--end" data-scene="outro"></div>
+    </div>
+  </div>
+</main>
+
+<section class="after" id="method" aria-labelledby="method-h">
+  <div class="after__inner">
+    <h2 id="method-h">Как мы считали</h2>
+
+    <h3>Отделения</h3>
+    <p>Основа — выгрузка справочника почтовых отделений по&nbsp;девяти регионам, которые целиком или частично входят в&nbsp;Арктическую зону: Мурманская и&nbsp;Архангельская области, Ненецкий, Ямало-Ненецкий и&nbsp;Чукотский автономные округа, Карелия, Коми, Красноярский край и&nbsp;Якутия. В&nbsp;ней 791 запись, из&nbsp;них два магистральных сортировочных центра (Архангельск и&nbsp;Мурманск). Это доступный нам набор, а&nbsp;не&nbsp;полный официальный реестр действующей сети. Ханты-Мансийского округа в&nbsp;выгрузке нет, он&nbsp;и&nbsp;не&nbsp;входит в&nbsp;Арктическую зону.</p>
+    <p>Координаты в&nbsp;выгрузке указаны по&nbsp;населённому пункту, поэтому городские отделения на&nbsp;карте сливаются в&nbsp;одну точку. Мы проверили каждую точку на&nbsp;попадание в&nbsp;границы своего региона и&nbsp;расстояние до&nbsp;центра района. Исправлена одна координата: отделение 163110 «Бухта Тихая» поставлено в&nbsp;бухту Тихую на&nbsp;острове Гукера, где оно открылось в&nbsp;2014&nbsp;году. Отделение 163100 на&nbsp;карте не&nbsp;показано: его точка в&nbsp;выгрузке лежит в&nbsp;Коми, в&nbsp;названии стоит мыс Желания на&nbsp;Новой Земле, а&nbsp;национальный парк «Русская Арктика» называет отделение «Архангельск 163100» на&nbsp;острове Хейса. У&nbsp;37 посёлков (39 записей) координата совпадает с&nbsp;соседним населённым пунктом; на&nbsp;карте они показаны пустыми кружками и&nbsp;не&nbsp;участвуют в&nbsp;расчётах расстояний. Оба отделения на&nbsp;архипелагах «Русской Арктики» сезонные.</p>
+
+    <h3>Нормативные сроки</h3>
+    <p>Сроки взяты из&nbsp;нормативов, утверждённых приказом Минцифры России от&nbsp;29.04.2022 №&nbsp;400, в&nbsp;редакции приказа от&nbsp;18.11.2025 №&nbsp;1037 (действует с&nbsp;1&nbsp;марта 2026&nbsp;года). Контрольный срок между Москвой и&nbsp;столицей региона берётся из&nbsp;приложения №&nbsp;1. Между столицей региона и&nbsp;центром муниципального района или округа он&nbsp;составляет 2&nbsp;календарных дня, между центром района и&nbsp;поселениями на&nbsp;его территории 3&nbsp;дня. Сроки для пути через несколько ступеней складываются, день приёма не&nbsp;считается. Для круглогодично и&nbsp;сезонно труднодоступных населённых пунктов оператор по&nbsp;согласованию с&nbsp;регионом может увеличить сроки не&nbsp;более чем на&nbsp;21&nbsp;календарный день; субъекты, где такие пункты есть, перечислены в&nbsp;приложении №&nbsp;2, и&nbsp;все девять наших регионов в&nbsp;нём есть. Сводного списка самих труднодоступных посёлков в&nbsp;открытых источниках мы не&nbsp;нашли, поэтому для каждого отделения показываем два срока: обычный и&nbsp;с&nbsp;продлением.</p>
+    <p>Ступень отделения (столица региона, центр района или округа, прочий населённый пункт) определена по&nbsp;диапазонам почтовых индексов и&nbsp;административно-территориальному делению и&nbsp;проверена расстоянием до&nbsp;центра района. Если центр района совпадает со&nbsp;столицей региона, как у&nbsp;Приморского округа (Архангельск) и&nbsp;Анадырского района (Анадырь), промежуточная ступень в&nbsp;2&nbsp;дня не&nbsp;добавляется.</p>
+    <p>Норматив не&nbsp;равен факту. Роскомнадзор проверяет его выполнение; например, в&nbsp;первом квартале 2018&nbsp;года внутри Якутии в&nbsp;контрольный срок дошло 64,32% писем при нормативе 90%. Срок доставки от&nbsp;отделения до&nbsp;адресата сюда не&nbsp;входит: с&nbsp;марта 2026&nbsp;года в&nbsp;сёлах письма должны разносить не&nbsp;реже раза в&nbsp;4&nbsp;дня.</p>
+
+    <h3>Расстояния и карта</h3>
+    <p>Все расстояния посчитаны по&nbsp;прямой, по&nbsp;дуге большого круга на&nbsp;сфере радиусом 6&nbsp;371&nbsp;км, а&nbsp;не&nbsp;по&nbsp;дорогам или авиамаршрутам. «Обычно» в&nbsp;тексте означает медиану. Карта построена в&nbsp;азимутальной равновеликой проекции Ламберта с&nbsp;центром на&nbsp;Северном полюсе и&nbsp;центральным меридианом 105°&nbsp;в.&nbsp;д.: площади в&nbsp;ней не&nbsp;искажаются, поэтому разреженность сети на&nbsp;востоке видна честно. Подложка — Natural Earth (1:50&nbsp;м и&nbsp;1:10&nbsp;м).</p>
+
+    <h3>Почему цифры индекса такие</h3>
+    <p>Шестизначные индексы ввели в&nbsp;СССР в&nbsp;1971&nbsp;году, когда началась автоматическая сортировка писем. На&nbsp;конвертах печатали шаблон из&nbsp;девяти отрезков для каждой цифры; его мы и&nbsp;используем для крупных чисел.</p>
+
+    <h3>Источники</h3>
+    <ol class="sources">
+      <li><a href="https://www.garant.ru/products/ipo/prime/doc/404685203/" target="_blank" rel="noopener">Приказ Минцифры России от 29.04.2022 № 400 «Об утверждении нормативов частоты сбора письменной корреспонденции из почтовых ящиков, нормативов её обмена, перевозки и доставки, а также контрольных сроков пересылки письменной корреспонденции»</a></li>
+      <li><a href="https://rulaws.ru/acts/Prikaz-Mintsifry-Rossii-ot-18.11.2025-N-1037/" target="_blank" rel="noopener">Приказ Минцифры России от 18.11.2025 № 1037 о внесении изменений в нормативы (действует с 01.03.2026)</a></li>
+      <li><a href="https://bigenc.ru/c/srok-okazaniia-uslugi-pochtovoi-sviazi-1126b7" target="_blank" rel="noopener">Большая российская энциклопедия: срок оказания услуги почтовой связи</a></li>
+      <li><a href="https://www.comnews.ru/content/222109/2022-09-12/2022-w37/pochta-rossii-kontrolnye-sroki-dostavki-vse-dlinnee" target="_blank" rel="noopener">ComNews: история контрольных сроков 1996–2022</a></li>
+      <li><a href="https://new.rkn.gov.ru/docs/Kontrol6_PS2018.pdf" target="_blank" rel="noopener">Роскомнадзор: результаты контроля контрольных сроков пересылки письменной корреспонденции в 2018 году</a></li>
+      <li><a href="https://data.aari.ru/publicat/rpr/sources/17/RPI-17-2014-03-23-23.pdf" target="_blank" rel="noopener">«Российские полярные исследования», № 3 (17), 2014: отделение «Бухта Тихая» на острове Гукера</a></li>
+      <li><a href="https://www.rgo.ru/sites/default/files/upload/zemlya_fransa-iosifa_block_p006-011_0.pdf" target="_blank" rel="noopener">РГО, «Земля Франца-Иосифа»: отделение «Архангельск 163100» на острове Хейса</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Belushya_Guba" target="_blank" rel="noopener">Белушья Губа: индекс 163055 («Архангельск 55» в выгрузке)</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Postal_codes_in_Russia" target="_blank" rel="noopener">Postal codes in Russia: индексы 1971 года и шаблон цифр</a></li>
+      <li><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth: береговая линия и границы регионов</a></li>
+    </ol>
+    <p class="files">Обработанные данные: <a href="data/processed/offices.csv">offices.csv</a>, сводка: <a href="data/processed/stats.json">stats.json</a>. Код и&nbsp;скрипты сборки лежат в&nbsp;репозитории проекта.</p>
+  </div>
+  <footer class="footer">
+    <a class="brand" href="https://t.me/poradata" target="_blank" rel="noopener"><svg class="brand__mark" aria-hidden="true"><use href="#pora-mark"/></svg><span>ПОРА считать</span></a>
+    <p>Проектный офис развития Арктики, 2026</p>
+    <p><a href="https://t.me/poradata" target="_blank" rel="noopener">t.me/poradata</a><br><a href="https://porarctic.ru" target="_blank" rel="noopener">porarctic.ru</a></p>
+  </footer>
+</section>
+
+<noscript><p class="noscript">Для штемпеля, карты и конструктора открытки нужен JavaScript. Текст истории доступен и без него.</p></noscript>
+
+<script src="js/data.js" defer></script>
+<script src="js/geo.js" defer></script>
+<script src="js/art.js" defer></script>
+<script src="js/scenes.js" defer></script>
+<script src="js/stamp.js" defer></script>
+<script src="js/postcard.js" defer></script>
+<script src="js/app.js" defer></script>
+</body>
+</html>
