@@ -222,7 +222,7 @@
       const rowH = (H - m.t - m.b) / caps.length;
       const x = (km) => m.l + (km / 6400) * (W - m.l - m.r);
       s += `<text class="ch-title" x="10" y="20">Из Москвы в столицу региона</text>`;
-      s += `<text class="ch-sub" x="10" y="36">км по прямой и контрольный срок, дней</text>`;
+      s += `<text class="ch-sub" x="10" y="36">По прямой, км · Срок пересылки, дней</text>`;
       caps.forEach((c, i) => {
         const yy = m.t + i * rowH + rowH / 2;
         s += `<g class="ch-cap${HL.has(c.city) ? " hl" : ""}"><text x="${m.l - 8}" y="${yy + 4}" text-anchor="end">${c.city}</text>`;
@@ -230,7 +230,7 @@
         s += `<text class="km" x="${x(c.km) + 5}" y="${yy + 4}">${fmt(c.km)}</text>`;
         s += `<text x="${W - 10}" y="${yy + 5}" text-anchor="end" style="font-weight:600">${c.days}</text></g>`;
       });
-      s += `<text class="ch-hl-text" x="${W - 10}" y="${H - 6}" text-anchor="end">6 дней и на 696, и на 6 191 км</text>`;
+      s += `<text class="ch-hl-text" x="${W - 10}" y="${H - 6}" text-anchor="end">По 6 дней на 696 км и 6 191 км</text>`;
     } else {
       const m = { l: 92, r: 46, t: 110, b: 82 };
       const x = (km) => m.l + (km / 6500) * (W - m.l - m.r);
@@ -251,7 +251,7 @@
       s += `</g>`;
       const pz = caps.find((c) => c.city === "Петрозаводск"), an = caps.find((c) => c.city === "Анадырь");
       s += `<path class="ch-hl-line" d="M${x(pz.km) + 16} ${y(6)} H${x(an.km) - 16}"/>`;
-      s += `<text class="ch-hl-text" x="${(x(pz.km) + x(an.km)) / 2}" y="${y(6) + 22}" text-anchor="middle">одинаково: 6 дней на ${fmt(pz.km)} и на ${fmt(an.km)} км</text>`;
+      s += `<text class="ch-hl-text" x="${(x(pz.km) + x(an.km)) / 2}" y="${y(6) + 22}" text-anchor="middle">По 6 дней на ${fmt(pz.km)} и ${fmt(an.km)} км</text>`;
       for (const c of caps) {
         const cx = x(c.km), cy = y(c.days), [dx, dy, anc] = LBL[c.city] || [0, -36, "middle"];
         s += `<g class="ch-cap${HL.has(c.city) ? " hl" : ""}"><circle cx="${cx}" cy="${cy}" r="12"/><circle class="ring2" cx="${cx}" cy="${cy}" r="6.5"/>`;
@@ -269,13 +269,13 @@
     const m = narrow ? { l: 30, r: 12, t: 62, b: 38 } : { l: 84, r: 40, t: 126, b: 76 };
     const x = (km) => m.l + (km / 6600) * (W - m.l - m.r);
     const y = (d) => m.t + ((11.6 - d) / (11.6 - 3.5)) * (H - m.t - m.b);
-    let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="График: 789 отделений по расстоянию от Москвы и нормативному сроку пересылки">`;
+    let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Расстояние от Москвы до каждого отделения и срок пересылки по нормативу">`;
     if (narrow) {
-      s += `<text class="ch-title" x="10" y="20">Срок из Москвы, по отделениям</text>`;
+      s += `<text class="ch-title" x="10" y="20">Срок пересылки из Москвы, дни</text>`;
       s += `<g class="ch-legend" transform="translate(10 40)"><circle class="ch-dot c" cx="5" cy="-4" r="3.6"/><text x="13" y="0">столица</text><circle class="ch-dot r" cx="72" cy="-4" r="3.2"/><text x="80" y="0">центр района</text><circle class="ch-dot s" cx="168" cy="-4" r="2.4" style="opacity:1"/><text x="176" y="0">село</text></g>`;
     } else {
-      s += `<text class="ch-title" x="${m.l - 50}" y="44">Срок пересылки письма из Москвы, по отделениям</text>`;
-      s += `<text class="ch-sub" x="${m.l - 50}" y="66">Каждая точка — отделение. Срок растёт со ступенью, а не с расстоянием</text>`;
+      s += `<text class="ch-title" x="${m.l - 50}" y="44">Срок пересылки письма из Москвы</text>`;
+      s += `<text class="ch-sub" x="${m.l - 50}" y="66">В каждом ряду — отделения с одинаковым сроком пересылки.</text>`;
       s += `<g class="ch-legend" transform="translate(${m.l - 50} 96)"><circle class="ch-dot c" cx="6" cy="-4" r="4.2"/><text x="16" y="0">столица региона</text><circle class="ch-dot r" cx="156" cy="-4" r="3.8"/><text x="166" y="0">центр района или округа</text><circle class="ch-dot s" cx="366" cy="-4" r="2.8" style="opacity:1"/><text x="376" y="0">посёлок, село, малый город</text></g>`;
     }
     s += `<g class="ch-grid">`;
@@ -306,7 +306,7 @@
       s += `<text x="${cx + dx}" y="${cy + dy - (dy < 0 ? 9 : 0)}" text-anchor="${anc}">${a}</text><text class="sub" x="${cx + dx}" y="${cy + dy + (dy < 0 ? 5 : 14)}" text-anchor="${anc}">${b}</text>`;
     }
     s += `</g>`;
-    if (!narrow) s += `<text class="ch-note" x="${m.l - 50}" y="${H - 12}">Без продления для труднодоступных пунктов. Расстояние по прямой. Точки по вертикали слегка разнесены, чтобы не сливаться</text>`;
+    if (!narrow) s += `<text class="ch-note" x="${m.l - 50}" y="${H - 12}">Сроки без продления. Расстояния по прямой. Близкие точки слегка раздвинуты.</text>`;
     el.innerHTML = s + `</svg>`;
   }
 
@@ -320,7 +320,7 @@
     const x = (v) => m.l + (v / max) * (W - m.l - m.r);
     let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="График: медианное расстояние от центра района до села по регионам">`;
     s += `<text class="ch-title" x="${narrow ? 10 : 40}" y="${narrow ? 20 : 48}">От центра района до села</text>`;
-    s += `<text class="ch-sub" x="${narrow ? 10 : 40}" y="${narrow ? 36 : 70}">${narrow ? "медиана, км; норматив везде 3 дня" : "Медиана расстояния по прямой, км. Норматив на этот отрезок везде один: 3 дня"}</text>`;
+    s += `<text class="ch-sub" x="${narrow ? 10 : 40}" y="${narrow ? 36 : 70}">${narrow ? "Медиана, км · На пересылку 3 дня" : "Медиана расстояний по прямой, км. На пересылку везде отводится 3 дня."}</text>`;
     if (!narrow) {
       s += `<g class="ch-grid">`;
       for (let v = 0; v <= 300; v += 100) s += `<line x1="${x(v)}" x2="${x(v)}" y1="${m.t - 10}" y2="${H - m.b}"/>`;
@@ -335,7 +335,7 @@
       s += `<rect x="${m.l}" y="${(yy + bh * 0.2).toFixed(1)}" width="${(x(v) - m.l).toFixed(1)}" height="${(bh * 0.6).toFixed(1)}"/>`;
       s += `<text class="v" x="${x(v) + 6}" y="${yy + bh / 2 + 4}">${v} км</text></g>`;
     });
-    if (!narrow) s += `<text class="ch-note" x="40" y="${H - 14}">Самые далёкие от своего центра района: Сындасско и Попигай на Таймыре, 887 и 886 км от Дудинки</text>`;
+    if (!narrow) s += `<text class="ch-note" x="40" y="${H - 14}">От Дудинки до Сындасско 887 км, до Попигая — 886 км.</text>`;
     el.innerHTML = s + `</svg>`;
   }
   let chartW = 0;
@@ -358,8 +358,8 @@
     };
     $("#sheet-calendar").innerHTML = `
 <div class="cal-rule"><div class="cal-rule__eq">${idx(11)}${op("+")}${idx(21)}${op("=")}${idx(32, "sum")}</div>
-<div class="cal-rule__cap"><span>дней по нормативу<br>до Уэлена</span><span>дней можно добавить<br>труднодоступному посёлку</span><span>дней всего</span></div></div>
-<div class="cal-dates">${leaf(deadline(32), "leaf--hard", "Последний день отправки, если посёлок признан труднодоступным: 32 дня в пути")}${leaf(deadline(11), "leaf--norm", "Последний день отправки по обычному нормативу: 11 дней в пути")}</div>`;
+<div class="cal-rule__cap"><span>дней по нормативу<br>до Уэлена</span><span>день — максимальное<br>продление</span><span>дня в пути</span></div></div>
+<div class="cal-dates">${leaf(deadline(32), "leaf--hard", "Если срок продлят до 32 дней, отправьте не позднее этой даты")}${leaf(deadline(11), "leaf--norm", "Если на пересылку отводится 11 дней, отправьте не позднее этой даты")}</div>`;
   }
 
   /* ======================================================================
@@ -373,12 +373,12 @@
       rows = `<div class="receipt__row"><span>Это магистральный сортировочный центр</span><b>письма не выдаёт</b></div>`;
     } else {
       const d1 = deadline(o.t), d2 = deadline(o.t + 21);
-      rows += `<div class="receipt__row"><span>Отправить к 31 декабря до</span><b>${dateStr(d1)}, ${WEEKDAYS[d1.getDay()]}</b></div>`;
-      rows += `<div class="receipt__row"><span>Если посёлок признан труднодоступным: ${days(o.t + 21)}</span><b class="receipt__seal">${dateStr(d2)}, ${WEEKDAYS[d2.getDay()]}</b></div>`;
+      rows += `<div class="receipt__row"><span>Последний день отправки к 31 декабря</span><b>${dateStr(d1)}, ${WEEKDAYS[d1.getDay()]}</b></div>`;
+      rows += `<div class="receipt__row"><span>Если срок продлят на 21 день (${days(o.t + 21)})</span><b class="receipt__seal">${dateStr(d2)}, ${WEEKDAYS[d2.getDay()]}</b></div>`;
       rows += `<div class="receipt__row"><span>От Москвы по прямой</span><b>${o.dm ? fmt(o.dm) + " км" : "нет координат"}</b></div>`;
       if (o.l === "s") rows += `<div class="receipt__row"><span>До центра района (${o.c})</span><b>${o.dc ? fmt(o.dc) + " км" : "координаты приблизительные"}</b></div>`;
     }
-    el.innerHTML = `<div class="receipt"><p class="receipt__head">Справка о контрольном сроке</p>
+    el.innerHTML = `<div class="receipt"><p class="receipt__head">Срок пересылки из Москвы</p>
 <p class="receipt__name">${o.s} <span style="font-size:.55em;color:var(--ink-soft)">${o.i}</span></p>
 <p class="receipt__meta">${o.d}, ${REGION_FULL[o.r] || o.r}. ${LEVEL_TXT[o.l][0].toUpperCase() + LEVEL_TXT[o.l].slice(1)}${o.z ? ", работает сезонно" : ""}</p>
 ${o.t ? `<div class="receipt__days">${art.indexDigits(String(o.t), { h: 60, stroke: 6, gap: 22, label: String(o.t) })}<span>${plural(o.t, ["день", "дня", "дней"])} по нормативу<br>для письма из Москвы</span></div>` : ""}
@@ -426,7 +426,7 @@ ${rows}</div>`;
 <table class="form__table"><thead><tr><th>Город</th><th style="text-align:right">км по прямой</th><th style="text-align:right">дней</th></tr></thead><tbody>
 ${caps.map((c) => `<tr class="${c.city === "Анадырь" ? "hl" : ""}"><td>${c.city}</td><td class="n">${fmt(c.km)}</td><td class="n">${c.days}</td></tr>`).join("")}</tbody></table>`);
     makeDoc("routesheet", "doc--route", -1, [0.8, 0.5], `<p class="form__head">Маршрутный лист</p><p class="form__title">Москва — Уэлен</p>
-<p class="form__sub">Нормативные сроки по ступеням, календарных дней</p>
+<p class="form__sub">Срок пересылки на каждом участке, в календарных днях</p>
 <ol class="route-list"><li><b>Москва → Анадырь</b><span>столица Чукотского автономного округа</span><em>6</em></li>
 <li><b>Анадырь → Лаврентия</b><span>центр Чукотского района</span><em>+2</em></li>
 <li><b>Лаврентия → Уэлен</b><span>село</span><em>+3</em></li>
