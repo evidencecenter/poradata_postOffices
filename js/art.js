@@ -97,7 +97,7 @@
     ctx.restore();
   };
 
-  /* ---------- точечное табло 5×7 (часы дежурного) ---------- */
+  /* ---------- точечное табло 5×7 (даты на маршруте) ---------- */
   const DOT = {
     0: ["01110", "10001", "10011", "10101", "11001", "10001", "01110"],
     1: ["00100", "01100", "00100", "00100", "00100", "00100", "01110"],
@@ -109,7 +109,7 @@
     7: ["11111", "00001", "00010", "00100", "01000", "01000", "01000"],
     8: ["01110", "10001", "10001", "01110", "10001", "10001", "01110"],
     9: ["01110", "10001", "10001", "01111", "00001", "00010", "01100"],
-    ":": ["0", "0", "1", "0", "1", "0", "0"],
+    ".": ["0", "0", "0", "0", "0", "0", "1"],
     " ": ["0", "0", "0", "0", "0", "0", "0"],
   };
   art.dotMatrix = function (str, opts = {}) {
@@ -140,18 +140,30 @@
     return d + "Z";
   }
 
-  /** opts: top, bottom, date ("20 12 26"), hour, color, seed, size */
+  // Общие размеры для оттисков в рассказе и на скачанной открытке.
+  // Обе дуги заданы по базовой линии букв, нижняя читается слева направо.
+  function markLabels(opts) {
+    const top = (opts.top || "").toUpperCase(), bottom = (opts.bottom || "").toUpperCase();
+    return {
+      top, bottom,
+      fsTop: top.length > 13 ? 7.4 : top.length > 10 ? 8.4 : 9.6,
+      fsBot: bottom.length > 16 ? 7.2 : 8.4,
+      tracking: bottom.length > 22 ? 0.5 : 1.2,
+    };
+  }
+
+  /** opts: top, bottom, date ("20 12 26"), letter, color, seed, size */
   art.postmark = function (opts) {
     const id = nextId("pm"), size = opts.size || 120, c = 60;
     const color = opts.color || "#3E3A7A", rnd = art.rng(opts.seed || 7);
-    const top = (opts.top || "").toUpperCase(), bottom = (opts.bottom || "").toUpperCase();
-    const fsTop = top.length > 13 ? 7.4 : top.length > 10 ? 8.4 : 9.6;
-    const fsBot = bottom.length > 16 ? 7.2 : 8.4;
+    const { top, bottom, fsTop, fsBot, tracking } = markLabels(opts);
     // крап — следы неровной краски
     let holes = "";
     for (let i = 0; i < 70; i++) {
       const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 58;
-      holes += `<circle cx="${(c + r * Math.cos(a)).toFixed(1)}" cy="${(c + r * Math.sin(a)).toFixed(1)}" r="${(0.4 + rnd() * 1.5).toFixed(2)}" fill="#000"/>`;
+      const speck = 0.4 + rnd() * 1.5;
+      if (Math.abs(r * Math.sin(a)) <= 8) continue;
+      holes += `<circle cx="${(c + r * Math.cos(a)).toFixed(1)}" cy="${(c + r * Math.sin(a)).toFixed(1)}" r="${speck.toFixed(2)}" fill="#000" opacity="${r > 37 && r < 54 ? 0.35 : 1}"/>`;
     }
     const wear = rnd() * 360;
     holes += `<path d="M${c - 70},${c + 22} Q ${c},${c + 4} ${c + 70},${c + 30}" stroke="#000" stroke-width="${(3 + rnd() * 4).toFixed(1)}" stroke-opacity=".55" fill="none" transform="rotate(${wear.toFixed(0)} ${c} ${c})"/>`;
@@ -159,7 +171,7 @@
     return `<svg class="postmark" viewBox="0 0 120 120" width="${size}" height="${size}" role="img" aria-label="Оттиск: ${opts.top}, ${opts.date}">
 <defs>
 <path id="${id}t" d="M ${c - 43},${c} A 43 43 0 0 1 ${c + 43},${c}"/>
-<path id="${id}b" d="M ${c - 49.5},${c} A 49.5 49.5 0 0 0 ${c + 49.5},${c}"/>
+<path id="${id}b" d="M ${c - 48.5},${c} A 48.5 48.5 0 0 0 ${c + 48.5},${c}"/>
 <radialGradient id="${id}g" cx="${(30 + rnd() * 40).toFixed(0)}%" cy="${(30 + rnd() * 40).toFixed(0)}%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="${fade}"/></radialGradient>
 <mask id="${id}m" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120"><rect width="120" height="120" fill="url(#${id}g)"/>${holes}</mask>
 </defs>
@@ -167,12 +179,11 @@
 <circle cx="${c}" cy="${c}" r="57" fill="none" stroke-width="2.6"/>
 <circle cx="${c}" cy="${c}" r="34.5" fill="none" stroke-width="1.3"/>
 <text font-family="Jost, sans-serif" font-weight="600" font-size="${fsTop}" letter-spacing="1.2" stroke="none"><textPath href="#${id}t" startOffset="50%" text-anchor="middle">${top}</textPath></text>
-<text font-family="Jost, sans-serif" font-weight="500" font-size="${fsBot}" letter-spacing="1.4" stroke="none" dy="0"><textPath href="#${id}b" startOffset="50%" text-anchor="middle" dominant-baseline="hanging">${bottom}</textPath></text>
+<text font-family="Jost, sans-serif" font-weight="500" font-size="${fsBot}" letter-spacing="${tracking}" stroke="none"><textPath href="#${id}b" startOffset="50%" text-anchor="middle">${bottom}</textPath></text>
 <path d="${starPath(c - 46, c + 1, 3.4)}${starPath(c + 46, c + 1, 3.4)}" stroke="none"/>
 <line x1="${c - 33}" y1="${c - 9}" x2="${c + 33}" y2="${c - 9}" stroke-width="1.1"/>
 <line x1="${c - 33}" y1="${c + 10}" x2="${c + 33}" y2="${c + 10}" stroke-width="1.1"/>
-<text x="${c}" y="${c + 5}" text-anchor="middle" font-family="Jost, sans-serif" font-weight="600" font-size="12.5" letter-spacing="1.5" stroke="none">${opts.date || ""}</text>
-<text x="${c}" y="${c + 23}" text-anchor="middle" font-family="Jost, sans-serif" font-weight="500" font-size="8.5" stroke="none">${opts.hour || ""}</text>
+<text x="${c}" y="${c + 5}" text-anchor="middle" font-family="Jost, sans-serif" font-weight="600" font-size="12.5" textLength="56" lengthAdjust="spacingAndGlyphs" stroke="none">${opts.date || ""}</text>
 <text x="${c}" y="${c - 16}" text-anchor="middle" font-family="Jost, sans-serif" font-weight="500" font-size="7" stroke="none">${opts.letter || "а"}</text>
 </g></svg>`;
   };
@@ -182,17 +193,18 @@
     const color = opts.color || "#3E3A7A", rnd = art.rng(opts.seed || 11);
     const k = r / 57;
     const off = document.createElement("canvas");
-    const S = Math.ceil(r * 2.3);
+    const S = 2 * Math.ceil(r * 1.15);
     off.width = S; off.height = S;
     const o = off.getContext("2d");
     o.translate(S / 2, S / 2);
     o.fillStyle = color; o.strokeStyle = color;
     o.lineWidth = 2.6 * k; o.beginPath(); o.arc(0, 0, 57 * k, 0, Math.PI * 2); o.stroke();
     o.lineWidth = 1.3 * k; o.beginPath(); o.arc(0, 0, 34.5 * k, 0, Math.PI * 2); o.stroke();
+    const { top, bottom, fsTop, fsBot, tracking } = markLabels(opts);
     const arcText = (text, radius, fs, weight, bottomSide) => {
       o.font = `${weight} ${fs * k}px Jost, sans-serif`;
       const chars = text.split("");
-      const spacing = 1.3 * k;
+      const spacing = (bottomSide ? tracking : 1.2) * k;
       const widths = chars.map((ch) => o.measureText(ch).width + spacing);
       const total = widths.reduce((a, b) => a + b, 0) - spacing;
       const ang = total / radius;
@@ -205,15 +217,14 @@
         o.rotate(mid);
         if (bottomSide) { o.translate(radius, 0); o.rotate(-Math.PI / 2); }
         else { o.translate(radius, 0); o.rotate(Math.PI / 2); }
-        o.textAlign = "center"; o.textBaseline = bottomSide ? "hanging" : "alphabetic";
+        o.textAlign = "center"; o.textBaseline = "alphabetic";
         o.fillText(ch, 0, 0);
         o.restore();
         a = bottomSide ? a - step : a + step;
       });
     };
-    const top = (opts.top || "").toUpperCase(), bottom = (opts.bottom || "").toUpperCase();
-    arcText(top, 43 * k, top.length > 13 ? 7.4 : top.length > 10 ? 8.4 : 9.6, 600, false);
-    arcText(bottom, 46 * k, bottom.length > 16 ? 7.2 : 8.4, 500, true);
+    arcText(top, 43 * k, fsTop, 600, false);
+    arcText(bottom, 48.5 * k, fsBot, 500, true);
     const star = (x) => {
       o.beginPath();
       for (let i = 0; i < 10; i++) {
@@ -227,9 +238,7 @@
     o.beginPath(); o.moveTo(-33 * k, -9 * k); o.lineTo(33 * k, -9 * k); o.moveTo(-33 * k, 10 * k); o.lineTo(33 * k, 10 * k); o.stroke();
     o.textAlign = "center"; o.textBaseline = "alphabetic";
     o.font = `600 ${12.5 * k}px Jost, sans-serif`;
-    o.fillText(opts.date || "", 0, 5 * k);
-    o.font = `500 ${8.5 * k}px Jost, sans-serif`;
-    o.fillText(opts.hour || "", 0, 23 * k);
+    o.fillText(opts.date || "", 0, 5 * k, 56 * k);
     o.font = `500 ${7 * k}px Jost, sans-serif`;
     o.fillText(opts.letter || "а", 0, -16 * k);
     // крап и неровный нажим
@@ -237,7 +246,10 @@
     for (let i = 0; i < 90; i++) {
       const a = rnd() * Math.PI * 2, rr = Math.sqrt(rnd()) * 60 * k;
       o.globalAlpha = 0.5 + rnd() * 0.5;
-      o.beginPath(); o.arc(rr * Math.cos(a), rr * Math.sin(a), (0.4 + rnd() * 1.6) * k, 0, Math.PI * 2); o.fill();
+      const speck = (0.4 + rnd() * 1.6) * k;
+      if (Math.abs(rr * Math.sin(a)) < 8 * k) continue;
+      if (rr > 37 * k && rr < 54 * k) o.globalAlpha *= 0.35;
+      o.beginPath(); o.arc(rr * Math.cos(a), rr * Math.sin(a), speck, 0, Math.PI * 2); o.fill();
     }
     const g = o.createRadialGradient((rnd() - 0.5) * 50 * k, (rnd() - 0.5) * 50 * k, 5 * k, 0, 0, 70 * k);
     g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, `rgba(0,0,0,${0.35 + rnd() * 0.3})`);
@@ -267,7 +279,7 @@
 <rect x="25" y="86" width="70" height="66" rx="4" fill="none" stroke="#3b4247" stroke-width="1"/>
 <text x="60" y="102" text-anchor="middle" font-family="Jost, sans-serif" font-weight="600" font-size="9" letter-spacing="2.4" fill="#2d3338">ПОЧТА</text>
 <rect x="35" y="110" width="50" height="18" rx="2" fill="#15171c"/>
-<text x="60" y="123" text-anchor="middle" font-family="Jost, sans-serif" font-weight="500" font-size="9.5" letter-spacing="1.2" fill="#e9dcb8" class="stamp-date">31 XII</text>
+<text x="60" y="123" text-anchor="middle" font-family="Jost, sans-serif" font-weight="500" font-size="9.5" letter-spacing="1.2" fill="#e9dcb8" class="stamp-date">XII 26</text>
 <text x="60" y="143" text-anchor="middle" font-family="Jost, sans-serif" font-size="6.5" letter-spacing="1" fill="#3b4247">КШ-2 №7</text>
 <rect x="20" y="151" width="80" height="16" rx="3" fill="#24233a"/>
 <rect x="22" y="164" width="76" height="5" rx="2" fill="#3E3A7A"/>

@@ -11,7 +11,6 @@
   if (!D || !window.PS_GEO) { console.error("Данные не загрузились"); return; }
   document.documentElement.classList.add("js");
 
-  const GATE_DOC = { 1: "card1", 2: "vedomost", 3: "routesheet", 4: "card2" };
   const STORE = "ps-postoffices-v1";
   const saved = (() => { try { return JSON.parse(sessionStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })();
   const passed = new Set((saved.passed || []).filter((n) => n < 5));
@@ -38,38 +37,83 @@
   }
   PS.combobox = function (input, list, onSelect) {
     let items = [], active = -1;
-    const close = () => { list.hidden = true; input.setAttribute("aria-expanded", "false"); active = -1; };
-    const pick = (o) => { input.value = `${o.s} ${o.i}`; close(); onSelect(o); };
+    const close = () => { list.hidden = true; input.removeAttribute("aria-activedescendant"); input.setAttribute("aria-expanded", "false"); active = -1; };
+    let selection = input.value;
+    const pick = (o) => {
+      selection = `${o.s} ${o.i}`;
+      input.value = selection;
+      close();
+      onSelect(o);
+    };
+    const fitList = () => {
+      if (list.hidden) return;
+      const r = input.getBoundingClientRect();
+      const view = window.visualViewport;
+      const top = view?.offsetTop || 0;
+      const above = r.top - top - 12, below = top + (view?.height || window.innerHeight) - r.bottom - 12;
+      const up = below < Math.min(list.scrollHeight, 240) && above > below;
+      list.classList.toggle("opens-up", up);
+      list.style.maxHeight = Math.max(70, Math.min(240, up ? above : below)) + "px";
+    };
+    window.visualViewport?.addEventListener("resize", fitList);
+    window.visualViewport?.addEventListener("scroll", fitList);
+    window.addEventListener("resize", fitList);
+    window.addEventListener("scroll", fitList, { passive: true });
     const draw = () => {
       list.innerHTML = items.map((o, k) => `<li role="option" id="${list.id}-${k}" aria-selected="${k === active}" data-k="${k}">${o.n === o.s ? o.s : o.n} <b class="idx-num">${o.i}</b><small>${o.d}, ${o.r}</small></li>`).join("");
       list.hidden = items.length === 0;
+      fitList();
+      const option = list.children[active];
+      if (option) {
+        if (option.offsetTop < list.scrollTop) list.scrollTop = option.offsetTop;
+        if (option.offsetTop + option.offsetHeight > list.scrollTop + list.clientHeight)
+          list.scrollTop = option.offsetTop + option.offsetHeight - list.clientHeight;
+      }
       input.setAttribute("aria-expanded", String(items.length > 0));
       if (active >= 0) input.setAttribute("aria-activedescendant", `${list.id}-${active}`); else input.removeAttribute("aria-activedescendant");
     };
     input.addEventListener("input", () => { items = search(input.value); active = items.length ? 0 : -1; draw(); });
     input.addEventListener("keydown", (e) => {
-      if (list.hidden && e.key === "ArrowDown") { items = search(input.value); active = 0; draw(); return; }
+      if (list.hidden) {
+        if (e.key === "ArrowDown") { e.preventDefault(); items = search(input.value); active = items.length ? 0 : -1; draw(); }
+        return;
+      }
       if (e.key === "ArrowDown") { e.preventDefault(); active = Math.min(items.length - 1, active + 1); draw(); }
       else if (e.key === "ArrowUp") { e.preventDefault(); active = Math.max(0, active - 1); draw(); }
       else if (e.key === "Enter") { if (items[active]) { e.preventDefault(); pick(items[active]); } }
       else if (e.key === "Escape") close();
     });
-    list.addEventListener("pointerdown", (e) => { const li = e.target.closest("li"); if (li) { e.preventDefault(); pick(items[+li.dataset.k]); } });
-    input.addEventListener("blur", () => setTimeout(close, 120));
+    list.addEventListener("pointerdown", (e) => e.preventDefault());
+    list.addEventListener("click", (e) => { const li = e.target.closest("li"); if (li) pick(items[+li.dataset.k]); });
+    input.addEventListener("blur", () => setTimeout(() => {
+      if (document.activeElement === input) return;
+      close();
+      // В поле отправителя должен остаться индекс, который попадёт на марку.
+      if (input.id === "pc-office") input.value = selection;
+    }, 120));
     input.addEventListener("focus", () => { if (input.value && !/\d{6}$/.test(input.value)) { items = search(input.value); draw(); } });
   };
 
-  /* ---------- оттиски на документах ---------- */
-  function placeImpression(doc, local, pm, rot, animate) {
+  /* ---------- Путь одной открытки ---------- */
+  function placeImpression(n, animate = false) {
+    const button = document.querySelector(`[data-gate="${n}"] .stamp-alt`);
+    button.disabled = true;
+    button.textContent = "Штемпель поставлен";
+    const doc = PS.scenes.card;
+    if (doc.querySelector(`.impression[data-step="${n}"]`)) return;
+    const [x, y] = PS.scenes.positions[n];
     const el = document.createElement("div");
     el.className = "impression" + (animate ? " is-new" : "");
-    el.style.left = `${(local.x / doc.offsetWidth) * 100}%`;
-    el.style.top = `${(local.y / doc.offsetHeight) * 100}%`;
-    el.style.transform = `rotate(${rot}deg)`;
-    el.innerHTML = PS.art.postmark({ ...pm, size: 112 });
-    doc.querySelectorAll(".impression:not(.copy)").forEach((n) => n.remove());
+    el.dataset.step = n;
+    el.style.left = x * 100 + "%";
+    el.style.top = y * 100 + "%";
+    el.style.transform = "rotate(" + (imps[n]?.rot || 0) + "deg)";
+    el.innerHTML = PS.art.postmark(PS.scenes.POSTMARKS[n]);
     doc.insertBefore(el, doc.querySelector(".doc__target"));
-    if (animate) { doc.classList.add("is-hit"); setTimeout(() => doc.classList.remove("is-hit"), 260); }
+    if (animate) {
+      doc.classList.add("is-hit");
+      setTimeout(() => doc.classList.remove("is-hit"), 260);
+    }
   }
 
   function chapter(n) { return $(`.chapter[data-chapter="${n}"]`); }
@@ -86,31 +130,33 @@
     if (n === 5) $("#method").hidden = false;
     if (opts.scroll) {
       const first = ch.querySelector(".slip");
-      setTimeout(() => { scrollToEl(first); first.focus({ preventScroll: true }); }, PS.reduced() ? 0 : 650);
+      setTimeout(() => {
+        if (PS.scenes.current() !== "gate" + n) return;
+        scrollToEl(first);
+        first.focus({ preventScroll: true });
+      }, 750);
     }
   }
 
   function passGate(n) {
     passed.add(n);
     save();
-    const doc = PS.scenes.docs[GATE_DOC[n]];
-    if (doc) setTimeout(() => { if (PS.scenes.current() === `gate${n}`) doc.classList.add("is-filed"); }, PS.reduced() ? 300 : 700);
-    unlock(n, { scroll: true });
+    unlock(n, { scroll: PS.scenes.current() === "gate" + n });
   }
 
   function armGate(n) {
     if (passed.has(n)) { PS.stamp.disarm(); return; }
-    const doc = PS.scenes.docs[GATE_DOC[n]];
-    if (n === 4) PS.scenes.copyImpression(imps[1], doc);
+    const doc = PS.scenes.card;
+    const [x, y] = PS.scenes.positions[n];
+    const point = () => PS.stamp.fromLocal(doc, doc.offsetWidth * x, doc.offsetHeight * y);
     PS.stamp.arm({
       doc,
-      hint: n === 1 ? "Это штемпель. Возьмите его" : null,
-      defaultPoint: () => PS.stamp.fromLocal(doc, doc.offsetWidth * +doc.dataset.tx, doc.offsetHeight * +doc.dataset.ty),
-      onImpact(p) {
-        const local = PS.stamp.toLocal(doc, p);
-        const rot = Math.round((Math.random() - 0.5) * 24);
-        imps[n] = { x: local.x / doc.offsetWidth, y: local.y / doc.offsetHeight, rot };
-        placeImpression(doc, local, PS.scenes.POSTMARKS[n], rot, true);
+      defaultPoint: point,
+      // Попадание в любую часть карточки оставляет адрес и предыдущие даты открытыми.
+      snap: point,
+      onImpact() {
+        imps[n] = { rot: Math.round((Math.random() - .5) * 18) };
+        placeImpression(n, true);
       },
       onDone() { passGate(n); },
     });
@@ -121,7 +167,6 @@
     $("#pc-actions").hidden = false;
     $("#pc-alt").hidden = true;
     $("#pc-howto").textContent = "Открытка готова. Её можно скачать или изменить.";
-    PS.scenes.renderOutro(PS.postcard.postmarkFor());
     unlock(5);
   };
   function armFinal() {
@@ -166,23 +211,24 @@
     after.hidden = true;
     $(".skip").addEventListener("click", () => { after.hidden = false; });
     // восстановленные оттиски
-    for (const n of passed) {
-      const doc = PS.scenes.docs[GATE_DOC[n]], im = imps[n];
-      if (doc && im) placeImpression(doc, { x: im.x * doc.offsetWidth || 0, y: im.y * doc.offsetHeight || 0 }, PS.scenes.POSTMARKS[n], im.rot, false);
-    }
+    for (const n of passed) placeImpression(n);
 
     // поиск отделения
     PS.combobox($("#lookup"), $("#lookup-list"), (o) => PS.scenes.renderReceipt(o.i));
 
     // конструктор
+    function resetFinal() {
+      PS.postcard.reset();
+      chapter(5).hidden = true;
+      $("#pc-actions").hidden = true;
+      $("#pc-alt").hidden = false;
+      if (PS.scenes.current() === "final") armFinal();
+    }
     PS.postcard.init({
       onChange(what) {
         if (what === "office" && PS.postcard.state.stamped) {
-          PS.postcard.reset();
-          $("#pc-actions").hidden = true;
-          $("#pc-alt").hidden = false;
+          resetFinal();
           $("#pc-howto").textContent = "Отделение изменилось. Поставьте штемпель заново.";
-          if (PS.scenes.current() === "final") armFinal();
         }
       },
     });
@@ -190,21 +236,24 @@
     $("#pc-download").addEventListener("click", () => PS.postcard.download());
     if (PS.postcard.canShare()) { const b = $("#pc-share"); b.hidden = false; b.addEventListener("click", () => PS.postcard.share()); }
     $("#pc-again").addEventListener("click", () => {
-      PS.postcard.reset();
-      $("#pc-actions").hidden = true;
-      $("#pc-alt").hidden = false;
+      resetFinal();
       $("#pc-howto").textContent = "Поставьте штемпель на марку ещё раз.";
-      if (PS.scenes.current() === "final") armFinal();
     });
 
     // штемпель без перетаскивания: та же анимация удара, оттиск в отмеченное место
     document.addEventListener("click", (e) => {
       const b = e.target.closest(".stamp-alt");
       if (!b) return;
-      if (PS.stamp.isArmed()) PS.stamp.strikeDefault();
-      else { const gate = b.closest("[data-scene]"); if (gate) { scrollToEl(gate.querySelector(".slip") || gate); setTimeout(() => PS.stamp.isArmed() && PS.stamp.strikeDefault(), PS.reduced() ? 50 : 700); } }
+      const gate = b.closest("[data-scene]");
+      const strike = () => {
+        if (PS.scenes.current() === gate.dataset.scene && PS.stamp.isArmed()) PS.stamp.strikeDefault();
+      };
+      if (PS.scenes.current() === gate.dataset.scene) strike();
+      else {
+        scrollToEl(gate.querySelector(".slip") || gate);
+        setTimeout(strike, PS.reduced() ? 50 : 700);
+      }
     });
-    const altFinal = $("#pc-alt");
 
     // звук
     const sb = $("#sound");

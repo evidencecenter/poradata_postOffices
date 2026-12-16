@@ -32,7 +32,7 @@
   function office() { return PS.scenes.byIndex.get(state.office) || PS.scenes.byIndex.get(689310); }
   pc.postmarkFor = function (o) {
     o = o || office();
-    return { top: o.s, bottom: `${o.i} ${o.r}`, date: "31 12 26", hour: "23", letter: "д", seed: o.i % 997 };
+    return { top: o.s, bottom: `${o.i} ${o.r}`, date: "31 12 26", letter: "д", seed: o.i % 997 };
   };
 
   function wrap(ctx, text, maxW) {
@@ -171,12 +171,12 @@
       hint: "Поставьте штемпель на марку",
       defaultPoint() {
         const r = preview.getBoundingClientRect(), s = stage.getBoundingClientRect();
-        return { x: r.left - s.left + r.width * (1540 / CW), y: r.top - s.top + r.height * (300 / CH) };
+        return { x: r.left - s.left + r.width * (1418 / CW), y: r.top - s.top + r.height * (245 / CH) };
       },
-      // оттиск ложится на угол марки, как на настоящей открытке; точка нажатия лишь слегка его сдвигает
+      // Марку задевает только ободок. Дата и поздравление остаются открытыми.
       snap(p) {
         const d = this.defaultPoint(), r = preview.getBoundingClientRect();
-        const lim = r.width * (46 / CW);
+        const lim = r.width * (8 / CW);
         const clamp = (v) => Math.max(-lim, Math.min(lim, v));
         return { x: d.x + clamp((p.x - d.x) * 0.2), y: d.y + clamp((p.y - d.y) * 0.2) };
       },
