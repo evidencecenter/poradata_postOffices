@@ -386,15 +386,13 @@ ${rows}</div>`;
   };
 
   /* ======================================================================
-     ДОКУМЕНТЫ ДЛЯ ШТЕМПЕЛЯ
+     ОТКРЫТКА ДЛЯ ТЫМНЭ
      ====================================================================== */
-  const docs = {};
-  sc.docs = docs;
   sc.POSTMARKS = {
-    1: { top: "Москва", bottom: "101000 почтамт", date: "20 12 26", hour: "18", letter: "а", seed: 101 },
-    2: { top: "Анадырь", bottom: "689000 Чукотский АО", date: "26 12 26", hour: "09", letter: "б", seed: 202 },
-    3: { top: "Лаврентия", bottom: "689300 Чукотский р-н", date: "28 12 26", hour: "14", letter: "в", seed: 303 },
-    4: { top: "Уэлен", bottom: "689310 Чукотский р-н", date: "31 12 26", hour: "22", letter: "г", seed: 404 },
+    1: { top: "Москва", bottom: "101000 почтамт", date: "20 12 26", letter: "а", seed: 101 },
+    2: { top: "Анадырь", bottom: "689000 Чукотский АО", date: "26 12 26", letter: "б", seed: 202 },
+    3: { top: "Лаврентия", bottom: "689300 Чукотский р-н", date: "28 12 26", letter: "в", seed: 303 },
+    4: { top: "Уэлен", bottom: "689310 Чукотский р-н", date: "31 12 26", letter: "г", seed: 404 },
   };
   function cardHTML() {
     return `<span class="card__title">Почтовая карточка</span>
@@ -403,92 +401,62 @@ ${rows}</div>`;
 <div class="card__line"><small>Куда</small>Чукотский АО, с. Уэлен</div>
 <div class="card__line"><small>Кому</small>Тымнэ Н. А.</div>
 <div class="card__line"><small></small>ул. Ленина, 3</div>
-<div style="height:2.2em"></div></div>
+</div>
 <div class="card__index" aria-label="Индекс 689310">${art.indexDigits("689310", { h: 30, stroke: 3, gap: 13, box: true })}</div>`;
   }
-  function makeDoc(name, cls, rot, target, html) {
-    const el = document.createElement("div");
-    el.className = `doc ${cls}`;
-    el.dataset.doc = name;
-    el.dataset.rot = rot;
-    el.style.setProperty("--rot", rot + "deg");
-    el.innerHTML = html + `<span class="doc__target" style="left:${target[0] * 100}%;top:${target[1] * 100}%"></span>`;
-    el.dataset.tx = target[0]; el.dataset.ty = target[1];
-    $("#docs").appendChild(el);
-    docs[name] = el;
-    return el;
+  // Марка и три места под адресом. Координаты заданы в долях карточки.
+  sc.positions = { 1: [.741, .185], 2: [.393, .815], 3: [.616, .815], 4: [.839, .815] };
+  function buildCard() {
+    const card = sc.card = document.createElement("div");
+    card.className = "doc doc--card";
+    card.dataset.rot = -1.2;
+    card.style.setProperty("--rot", card.dataset.rot + "deg");
+    card.innerHTML = cardHTML() + '<span class="doc__target" aria-hidden="true"></span>';
+    $("#docs").appendChild(card);
+    for (const button of document.querySelectorAll("[data-card]")) {
+      button.addEventListener("click", () => {
+        if (current !== "outro") return;
+        showCards(button.dataset.card === "route");
+      });
+    }
   }
-  function buildDocs() {
-    makeDoc("card1", "doc--card", -1.6, [0.87, 0.24], cardHTML());
-    const caps = D.norms.capitals.slice().sort((a, b) => a.km - b.km);
-    makeDoc("vedomost", "doc--form", 1.2, [0.8, 0.9], `<p class="form__head">Ведомость</p><p class="form__title">Контрольные сроки пересылки письменной корреспонденции</p>
-<p class="form__sub">Из Москвы в столицы регионов, календарных дней. Приказ Минцифры России от 29.04.2022 № 400 в редакции от 18.11.2025</p>
-<table class="form__table"><thead><tr><th>Город</th><th style="text-align:right">км по прямой</th><th style="text-align:right">дней</th></tr></thead><tbody>
-${caps.map((c) => `<tr class="${c.city === "Анадырь" ? "hl" : ""}"><td>${c.city}</td><td class="n">${fmt(c.km)}</td><td class="n">${c.days}</td></tr>`).join("")}</tbody></table>`);
-    makeDoc("routesheet", "doc--route", -1, [0.8, 0.5], `<p class="form__head">Маршрутный лист</p><p class="form__title">Москва — Уэлен</p>
-<p class="form__sub">Срок пересылки на каждом участке, в календарных днях</p>
-<ol class="route-list"><li><b>Москва → Анадырь</b><span>столица Чукотского автономного округа</span><em>6</em></li>
-<li><b>Анадырь → Лаврентия</b><span>центр Чукотского района</span><em>+2</em></li>
-<li><b>Лаврентия → Уэлен</b><span>село</span><em>+3</em></li>
-<li class="total"><b>Итого</b><span>столько же, сколько до карельской Колежмы</span><em>${art.indexDigits("11", { h: 34, stroke: 4, gap: 12, label: "11" })}</em></li></ol>`);
-    makeDoc("card2", "doc--card", 1.3, [0.68, 0.7], cardHTML());
+
+  // В финале показываем те же две открытки, включая авторский текст и выбранный рисунок.
+  function showCards(route) {
+    sc.card.classList.toggle("is-on", route);
+    $("#sheet-postcard").classList.toggle("is-on", !route);
+    for (const button of document.querySelectorAll("[data-card]")) {
+      button.setAttribute("aria-pressed", String(route === (button.dataset.card === "route")));
+    }
   }
-  /** перенести первый оттиск на открытку, которая вернулась в Уэлен */
-  sc.copyImpression = function (im, toDoc) {
-    toDoc.querySelectorAll(".impression.copy").forEach((n) => n.remove());
-    if (!im) return;
-    const c = document.createElement("div");
-    c.className = "impression copy";
-    c.style.left = `${im.x * 100}%`; c.style.top = `${im.y * 100}%`;
-    c.style.transform = `rotate(${im.rot}deg)`;
-    c.innerHTML = art.postmark({ ...sc.POSTMARKS[1], size: 112 });
-    toDoc.insertBefore(c, toDoc.querySelector(".doc__target"));
-  };
 
-  /* ======================================================================
-     ФИНАЛ: пять оттисков маршрута
-     ====================================================================== */
-  sc.renderOutro = function (finalMark) {
-    const items = [1, 2, 3, 4].map((g) => ({ pm: sc.POSTMARKS[g], cap: `${sc.POSTMARKS[g].top}, ${sc.POSTMARKS[g].date.replace(/ /g, ".")}` }));
-    if (finalMark) items.push({ pm: finalMark, cap: `${finalMark.top}, ваша открытка` });
-    $("#sheet-outro").innerHTML = items.map((it, i) => `<div class="outro-mark" style="transform:rotate(${[-6, 4, -3, 7, -2][i]}deg)">${art.postmark({ ...it.pm, size: 140 })}<span>${it.cap}</span></div>`).join("");
-  };
-
-  /* ======================================================================
-     СЦЕНЫ
-     ====================================================================== */
+  /* ---------- Сцены ---------- */
   const SCENES = {
-    hero: { sheet: "map", map: { view: "overview", layers: ["nolabels"], dim: true }, hero: true, clock: "18:00" },
-    intro: { sheet: "map", map: { view: "overview", layers: [] , dim: true }, clock: "18:00" },
-    gate1: { sheet: "map", map: { view: "overview", layers: ["nolabels"], dim: true }, doc: "card1", clock: "18:05" },
-    "map-all": { sheet: "map", map: { view: "overview", layers: [] }, clock: "19:10" },
-    "map-density": { sheet: "map", map: { view: "overview", layers: ["density", "nolabels"] }, clock: "19:20" },
-    "map-route": { sheet: "map", map: { view: "overview", layers: ["route"] }, clock: "19:30" },
-    gate2: { sheet: "map", map: { view: "overview", layers: ["route", "nolabels"], dim: true }, doc: "vedomost", clock: "19:40" },
-    capitals: { sheet: "capitals", clock: "20:30" },
-    "capitals-hl": { sheet: "capitals", hl: true, clock: "20:45" },
-    gate3: { sheet: "capitals", dim: true, doc: "routesheet", clock: "21:00" },
-    steps: { sheet: "steps", clock: "21:40" },
-    "steps-hl": { sheet: "steps", hl: true, clock: "21:55" },
-    gate4: { sheet: "steps", dim: true, doc: "card2", clock: "22:10" },
-    "map-chukotka": { sheet: "map", map: { view: "chukotka", layers: ["route", "chuk", "nolabels"] }, clock: "22:40" },
-    lastmile: { sheet: "lastmile", clock: "22:55" },
-    "map-taimyr": { sheet: "map", map: { view: "taimyr", layers: ["lastmile", "nolabels"] }, clock: "23:10" },
-    rule21: { sheet: "calendar", cal: "rule", clock: "23:25" },
-    calendar: { sheet: "calendar", cal: "dates", clock: "23:35" },
-    lookup: { sheet: "receipt", clock: "23:45" },
-    final: { sheet: "postcard", clock: "23:55" },
-    outro: { sheet: "outro", clock: "00:00" },
+    hero: { sheet: "map", map: { view: "overview", layers: ["nolabels"], dim: true }, hero: true },
+    intro: { sheet: "map", map: { view: "overview", layers: [] , dim: true } },
+    gate1: { sheet: "map", map: { view: "overview", layers: ["nolabels"], dim: true }, step: 1 },
+    "map-all": { sheet: "map", map: { view: "overview", layers: [] } },
+    "map-density": { sheet: "map", map: { view: "overview", layers: ["density", "nolabels"] } },
+    "map-route": { sheet: "map", map: { view: "overview", layers: ["route"] } },
+    gate2: { sheet: "map", map: { view: "overview", layers: ["route", "nolabels"], dim: true }, step: 2 },
+    capitals: { sheet: "capitals" },
+    "capitals-hl": { sheet: "capitals", hl: true },
+    gate3: { sheet: "capitals", dim: true, step: 3 },
+    steps: { sheet: "steps" },
+    "steps-hl": { sheet: "steps", hl: true },
+    gate4: { sheet: "steps", dim: true, step: 4 },
+    "map-chukotka": { sheet: "map", map: { view: "chukotka", layers: ["route", "chuk", "nolabels"] } },
+    lastmile: { sheet: "lastmile" },
+    "map-taimyr": { sheet: "map", map: { view: "taimyr", layers: ["lastmile", "nolabels"] } },
+    rule21: { sheet: "calendar", cal: "rule" },
+    calendar: { sheet: "calendar", cal: "dates" },
+    lookup: { sheet: "receipt" },
+    final: { sheet: "postcard" },
+    outro: { sheet: "postcard" },
   };
   sc.SCENES = SCENES;
-  const SHEETS = { map: "#sheet-map", capitals: "#sheet-capitals", steps: "#sheet-steps", lastmile: "#sheet-lastmile", calendar: "#sheet-calendar", receipt: "#sheet-receipt", postcard: "#sheet-postcard", outro: "#sheet-outro" };
-  let current = null, clockNow = "";
-
-  function setClock(t) {
-    if (t === clockNow) return;
-    clockNow = t;
-    $("#clock").innerHTML = art.dotMatrix(t, { dot: 6, gap: 2.2 });
-  }
+  const SHEETS = { map: "#sheet-map", capitals: "#sheet-capitals", steps: "#sheet-steps", lastmile: "#sheet-lastmile", calendar: "#sheet-calendar", receipt: "#sheet-receipt", postcard: "#sheet-postcard" };
+  let current = null;
   sc.current = () => current;
 
   sc.apply = function (key, force) {
@@ -510,13 +478,26 @@ ${caps.map((c) => `<tr class="${c.city === "Анадырь" ? "hl" : ""}"><td>${
     $("#sheet-capitals").classList.toggle("is-hl", !!s.hl && s.sheet === "capitals");
     $("#sheet-steps").classList.toggle("is-hl", !!s.hl && s.sheet === "steps");
     if (s.cal) $("#sheet-calendar").dataset.mode = s.cal;
-    for (const [name, el] of Object.entries(docs)) {
-      const on = name === s.doc;
-      if (on) el.classList.remove("is-filed");
-      el.classList.toggle("is-on", on);
+    const date = $("#route-date");
+    date.hidden = !s.step;
+    sc.card.classList.toggle("is-on", !!s.step);
+    if (s.step || key === "outro") {
+      const step = s.step || 4;
+      for (const mark of sc.card.querySelectorAll(".impression")) {
+        mark.hidden = +mark.dataset.step > step;
+      }
+      if (s.step) {
+        const [x, y] = sc.positions[step];
+        const target = $(".doc__target", sc.card);
+        target.style.left = x * 100 + "%";
+        target.style.top = y * 100 + "%";
+        date.innerHTML = art.dotMatrix(sc.POSTMARKS[step].date.slice(0, 5).replace(" ", "."));
+      } else {
+        showCards(false);
+      }
     }
     $("#stage").classList.toggle("is-hero", !!s.hero);
-    setClock(s.clock);
+    $("#stage").classList.toggle("is-outro", key === "outro");
     document.dispatchEvent(new CustomEvent("ps:scene", { detail: { key, scene: s } }));
   };
 
@@ -524,9 +505,7 @@ ${caps.map((c) => `<tr class="${c.city === "Анадырь" ? "hl" : ""}"><td>${
     buildMap();
     sc.rebuildCharts(true);
     buildCalendar();
-    buildDocs();
+    buildCard();
     sc.renderReceipt(689310);
-    sc.renderOutro(null);
-    setClock("18:00");
   };
 })();

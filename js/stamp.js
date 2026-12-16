@@ -1,6 +1,6 @@
 /* «Открытка с Севера» — почтовый штемпель: взять, навести, ударить.
-   Мышь: нажать на штемпель и перетащить на документ либо нажать на штемпель, затем на документ.
-   Касание: коснуться штемпеля, затем документа (или сразу документа).
+   Мышь: нажать на штемпель и перетащить на открытку либо нажать на штемпель, затем на открытку.
+   Касание: коснуться штемпеля, затем открытки (или сразу открытки).
    Клавиатура: Tab до штемпеля, Enter — взять, стрелки — сдвинуть, Enter — оттиск, Escape — вернуть. */
 (function () {
   "use strict";
@@ -182,19 +182,19 @@
     lastPointerAt = performance.now();
     const p = toStage(e.clientX, e.clientY);
     if (moved > 6) {
-      if (overDoc(p)) strike(p); else { returnToRest(); showHint("Опустите штемпель на документ"); }
+      if (overDoc(p)) strike(p); else { returnToRest(); showHint("Опустите штемпель на открытку"); }
       return;
     }
     if (info.wasCarry && carryPt) { if (overDoc(carryPt)) strike(carryPt); else returnToRest(); return; }
     // просто нажали на штемпель — он в руке
     if (info.type === "mouse") {
       moveDie(p);
-      showHint("Наведите на документ и нажмите");
+      showHint("Наведите на открытку и нажмите");
       placeHint(posForDie(p));
     } else {
       const t = armed.defaultPoint();
       glideTo({ x: t.x + 30, y: t.y - 10 }, 220);
-      showHint("Коснитесь документа там, где нужен оттиск");
+      showHint("Коснитесь открытки");
       placeHint(posForDie(t));
     }
   }
@@ -217,7 +217,7 @@
     btn.classList.add("is-carry");
     hideHint();
     glideTo(armed.defaultPoint(), 220);
-    say("Штемпель над документом. Стрелки сдвигают, Enter ставит оттиск, Escape возвращает на стол.");
+    say("Штемпель над открыткой. Стрелки сдвигают, Enter ставит оттиск, Escape возвращает на стол.");
   }
   function onKey(e) {
     if (mode !== "key" && mode !== "carry") return;
